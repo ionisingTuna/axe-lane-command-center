@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Lane, Group, LaneStatus } from "@/types";
@@ -11,12 +10,14 @@ interface LaneContextType {
   removeLane: (id: string) => void;
   addGroup: (group: Omit<Group, "id">) => void;
   removeGroup: (id: string) => void;
-  startSession: (laneId: string, groupId: string, duration: number) => void;
+  startSession: (laneId: string, groupId: string, duration: number, notes?: string) => void;
   endSession: (laneId: string) => void;
   extendSession: (laneId: string, additionalMinutes: number) => void;
   pauseSession: (laneId: string) => void;
   resumeSession: (laneId: string) => void;
+  updateSessionNotes: (laneId: string, notes: string) => void;
   getStatusCounts: () => { available: number; occupied: number; ending: number; total: number };
+  filterGroups: (searchTerm: string) => Group[];
 }
 
 const LaneContext = createContext<LaneContextType | undefined>(undefined);
@@ -44,9 +45,11 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
     
     // Add some example groups
     setGroups([
-      { id: uuidv4(), name: "Team Alpha", participantCount: 5, eventType: "Birthday" },
-      { id: uuidv4(), name: "Axe Masters", participantCount: 3, eventType: "Corporate" },
+      { id: uuidv4(), name: "Team Alpha", participantCount: 5, eventType: "Birthday", teamLead: "John Smith" },
+      { id: uuidv4(), name: "Axe Masters", participantCount: 3, eventType: "Corporate", teamLead: "Sarah Johnson" },
       { id: uuidv4(), name: "Quick Throwers", participantCount: 4, eventType: "Casual" },
+      { id: uuidv4(), name: "Timber Titans", participantCount: 6, eventType: "Team Building", teamLead: "Mike Wilson" },
+      { id: uuidv4(), name: "Bull's Eye", participantCount: 2, eventType: "Walk-in" },
     ]);
   }, []);
 
@@ -56,6 +59,11 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
       setLanes((currentLanes) => {
         return currentLanes.map((lane) => {
           if (!lane.session || lane.session.endTime === null || lane.session.startTime === null) {
+            return lane;
+          }
+          
+          // Skip updating paused sessions
+          if (lane.session.pausedAt) {
             return lane;
           }
           
@@ -138,7 +146,7 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
     toast("Group removed");
   };
 
-  const startSession = (laneId: string, groupId: string, duration: number) => {
+  const startSession = (laneId: string, groupId: string, duration: number, notes: string = "") => {
     const now = Date.now();
     const endTime = now + duration * 60 * 1000; // Convert minutes to ms
     
@@ -152,7 +160,8 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
           duration,
           status: 'occupied' as LaneStatus,
           pausedAt: null,
-          totalPausedTime: 0
+          totalPausedTime: 0,
+          notes
         };
         
         return { ...lane, session: newSession };
@@ -166,6 +175,23 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
     toast(`Session started`, {
       description: `${groupName} assigned to ${laneName} for ${duration} minutes`
     });
+  };
+
+  const updateSessionNotes = (laneId: string, notes: string) => {
+    setLanes(lanes.map((lane) => {
+      if (lane.id === laneId && lane.session) {
+        return {
+          ...lane,
+          session: {
+            ...lane.session,
+            notes
+          }
+        };
+      }
+      return lane;
+    }));
+    
+    toast("Session notes updated");
   };
 
   const endSession = (laneId: string) => {
@@ -273,6 +299,17 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
     };
   };
 
+  const filterGroups = (searchTerm: string) => {
+    if (!searchTerm) return groups;
+    
+    const lowerSearch = searchTerm.toLowerCase();
+    return groups.filter(group => 
+      group.name.toLowerCase().includes(lowerSearch) || 
+      group.eventType?.toLowerCase().includes(lowerSearch) ||
+      group.teamLead?.toLowerCase().includes(lowerSearch)
+    );
+  };
+
   return (
     <LaneContext.Provider
       value={{
@@ -287,7 +324,9 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
         extendSession,
         pauseSession,
         resumeSession,
-        getStatusCounts
+        updateSessionNotes,
+        getStatusCounts,
+        filterGroups
       }}
     >
       {children}

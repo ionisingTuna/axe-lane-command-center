@@ -1,33 +1,37 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { useLanes } from "@/context/LaneContext";
 import { formatTimestamp, getTimeRemaining, getElapsedTime } from "@/utils/timeUtils";
 import { Lane, Group } from "@/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Timer, Check, Clock, Plus, X } from "lucide-react";
+import { Pause, Play, Timer, Check, Clock, Plus, X, FileEdit } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 interface LaneCardProps {
   lane: Lane;
 }
 
 const LaneCard = ({ lane }: LaneCardProps) => {
-  const { groups, startSession, endSession, extendSession, pauseSession, resumeSession } = useLanes();
+  const { groups, startSession, endSession, extendSession, pauseSession, resumeSession, updateSessionNotes } = useLanes();
   
   const [selectedGroup, setSelectedGroup] = useState<string | undefined>(undefined);
   const [duration, setDuration] = useState<number>(60); // Default 60 minutes
+  const [notes, setNotes] = useState<string>("");
+  const [showNotes, setShowNotes] = useState(false);
   
   // For time display updates
   const [, setTick] = useState(0);
   
   // Update time displays every second
-  useState(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
       setTick(t => t + 1);
     }, 1000);
     
     return () => clearInterval(interval);
-  });
+  }, []);
   
   const session = lane.session;
   const group = session?.groupId 
@@ -37,10 +41,19 @@ const LaneCard = ({ lane }: LaneCardProps) => {
   const statusClass = !session ? 'available' : session.status;
   const isPaused = session?.pausedAt !== null && session?.pausedAt !== undefined;
   
+  useEffect(() => {
+    if (session?.notes) {
+      setNotes(session.notes);
+    } else {
+      setNotes("");
+    }
+  }, [session]);
+  
   const handleStart = () => {
     if (selectedGroup && duration) {
-      startSession(lane.id, selectedGroup, duration);
+      startSession(lane.id, selectedGroup, duration, notes);
       setSelectedGroup(undefined);
+      setNotes("");
     }
   };
   
@@ -58,11 +71,21 @@ const LaneCard = ({ lane }: LaneCardProps) => {
     }
   };
 
+  const handleNotesUpdate = () => {
+    if (session) {
+      updateSessionNotes(lane.id, notes);
+      setShowNotes(false);
+    }
+  };
+
   return (
     <div className={`lane-card ${statusClass} bg-card rounded-lg p-4 shadow-md flex flex-col h-full`}>
       <div className="flex justify-between items-start mb-3">
         <h3 className="text-lg font-bold">{lane.name}</h3>
-        <div className={`lane-indicator ${statusClass} ${statusClass === 'occupied' && 'animate-pulse'}`} />
+        <div className={`lane-indicator ${statusClass} ${statusClass === 'occupied' && 'animate-pulse'} w-3 h-3 rounded-full ${
+          statusClass === 'available' ? 'bg-green-500' : 
+          statusClass === 'ending' ? 'bg-yellow-500' : 'bg-red-500'
+        }`} />
       </div>
       
       {!session ? (
@@ -119,6 +142,15 @@ const LaneCard = ({ lane }: LaneCardProps) => {
                     </div>
                   </div>
                   
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Session Notes</label>
+                    <Textarea 
+                      placeholder="Add any notes about this session..."
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                    />
+                  </div>
+                  
                   <Button 
                     className="w-full mt-4" 
                     onClick={handleStart}
@@ -160,11 +192,44 @@ const LaneCard = ({ lane }: LaneCardProps) => {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">REMAINING</p>
-              <p className={session.status === 'ending' ? 'text-lane-ending font-bold' : ''}>
+              <p className={session.status === 'ending' ? 'text-yellow-400 font-bold' : ''}>
                 {isPaused ? "PAUSED" : getTimeRemaining(session.endTime)}
               </p>
             </div>
           </div>
+          
+          {/* Notes section */}
+          {showNotes ? (
+            <div className="mb-4">
+              <Textarea 
+                className="mb-2"
+                placeholder="Session notes..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+              <div className="flex justify-end space-x-2">
+                <Button size="sm" variant="ghost" onClick={() => setShowNotes(false)}>
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={handleNotesUpdate}>
+                  Save Notes
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="mb-4 flex justify-between items-center">
+              <div className="text-sm text-muted-foreground truncate max-w-[80%]">
+                {session.notes ? session.notes : "No notes"}
+              </div>
+              <Button 
+                size="sm" 
+                variant="ghost"
+                onClick={() => setShowNotes(true)}
+              >
+                <FileEdit size={14} />
+              </Button>
+            </div>
+          )}
           
           {/* Controls */}
           <div className="mt-auto grid grid-cols-2 gap-2">
