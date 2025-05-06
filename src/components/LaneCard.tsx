@@ -1,11 +1,10 @@
-
 import { useState } from "react";
 import { useLanes } from "@/context/LaneContext";
 import { formatTimestamp, getTimeRemaining, getElapsedTime } from "@/utils/timeUtils";
 import { Lane, Group } from "@/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Pause, Play, Stopwatch, Timer, Check, Clock, Plus, X } from "lucide-react";
+import { Pause, Play, Timer, Check, Clock, Plus, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface LaneCardProps {
