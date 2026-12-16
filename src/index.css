@@ -5,33 +5,33 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 39 72% 92%;
+    --foreground: 34 25% 13%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 39 100% 96%;
+    --card-foreground: 34 25% 13%;
  
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 39 100% 96%;
+    --popover-foreground: 34 25% 13%;
  
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 30 28% 16%;
+    --primary-foreground: 42 100% 94%;
  
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 38 58% 86%;
+    --secondary-foreground: 34 25% 13%;
  
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 39 56% 87%;
+    --muted-foreground: 31 30% 30%;
  
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 40 68% 85%;
+    --accent-foreground: 34 25% 13%;
  
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 33 26% 66%;
+    --input: 33 27% 58%;
+    --ring: 18 55% 35%;
 
     --lane-available: 142.1 76.2% 36.3%;
     --lane-occupied: 0 72.2% 50.6%;
@@ -86,15 +86,15 @@
 
 /* Lane status styling */
 .lane-card.available {
-  @apply border-l-4 border-green-500;
+  @apply border-l-4 border-l-green-500;
 }
 
 .lane-card.occupied {
-  @apply border-l-4 border-red-500;
+  @apply border-l-4 border-l-red-500;
 }
 
 .lane-card.ending {
-  @apply border-l-4 border-yellow-500;
+  @apply border-l-4 border-l-yellow-500;
 }
 
 .lane-indicator {
