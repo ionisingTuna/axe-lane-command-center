@@ -7,16 +7,16 @@ import GroupsPanel from "@/components/GroupsPanel";
 const Index = () => {
   return (
     <LaneProvider>
-      <div className="min-h-screen bg-background p-4 md:p-6">
+      <div className="min-h-screen bg-background p-3 sm:p-5 lg:p-6">
         <div className="max-w-7xl mx-auto">
           <DashboardHeader />
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-2">
               <LanesGrid />
             </div>
             
-            <div>
+            <div className="min-w-0">
               <GroupsPanel />
             </div>
           </div>
