@@ -79,13 +79,16 @@ const LaneCard = ({ lane }: LaneCardProps) => {
   };
 
   return (
-    <div className={`lane-card ${statusClass} bg-card rounded-lg p-4 shadow-md flex flex-col h-full`}>
-      <div className="flex justify-between items-start mb-3">
-        <h3 className="text-lg font-bold">{lane.name}</h3>
-        <div className={`lane-indicator ${statusClass} ${statusClass === 'occupied' && 'animate-pulse'} w-3 h-3 rounded-full ${
-          statusClass === 'available' ? 'bg-green-500' : 
-          statusClass === 'ending' ? 'bg-yellow-500' : 'bg-red-500'
-        }`} />
+    <div className={`lane-card ${statusClass} flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-sm`}>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <h3 className="text-lg font-black tracking-tight">{lane.name}</h3>
+        <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold ${
+          isPaused ? 'bg-muted text-muted-foreground' :
+          statusClass === 'available' ? 'bg-[#d1ead9] text-[#174b35]' :
+          statusClass === 'ending' ? 'bg-[#ffebac] text-[#634409]' : 'bg-[#f8d4c1] text-[#7d311d]'
+        }`}>
+          {isPaused ? 'Paused' : statusClass === 'available' ? 'Available' : statusClass === 'ending' ? 'Ending soon' : 'In use'}
+        </span>
       </div>
       
       {!session ? (
@@ -192,7 +195,7 @@ const LaneCard = ({ lane }: LaneCardProps) => {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">REMAINING</p>
-              <p className={session.status === 'ending' ? 'text-yellow-400 font-bold' : ''}>
+              <p className={session.status === 'ending' ? 'font-bold text-[#745308]' : ''}>
                 {isPaused ? "PAUSED" : getTimeRemaining(session.endTime)}
               </p>
             </div>
@@ -252,7 +255,7 @@ const LaneCard = ({ lane }: LaneCardProps) => {
             
             <Button 
               variant="outline"
-              className="bg-red-900/20 hover:bg-red-900/30"
+              className="bg-[#f8d4c1] text-[#7d311d] hover:bg-[#f4c5ad]"
               onClick={() => endSession(lane.id)}
             >
               <X size={16} className="mr-1" />
@@ -261,7 +264,7 @@ const LaneCard = ({ lane }: LaneCardProps) => {
             
             <Button
               variant="outline"
-              className="bg-green-900/20 hover:bg-green-900/30"
+              className="bg-[#d1ead9] text-[#174b35] hover:bg-[#bddec9]"
               onClick={() => handleExtend(15)}
             >
               <Plus size={16} className="mr-1" />
@@ -270,7 +273,7 @@ const LaneCard = ({ lane }: LaneCardProps) => {
             
             <Button
               variant="outline"
-              className="bg-green-900/20 hover:bg-green-900/30"
+              className="bg-[#d1ead9] text-[#174b35] hover:bg-[#bddec9]"
               onClick={() => handleExtend(30)}
             >
               <Plus size={16} className="mr-1" />
