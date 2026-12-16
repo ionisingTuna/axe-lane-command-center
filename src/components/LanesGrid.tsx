@@ -25,12 +25,14 @@ const LanesGrid = () => {
   });
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2">
-        <div className="flex space-x-2 w-full sm:w-auto">
+    <section aria-labelledby="lanes-title">
+      <h2 id="lanes-title" className="mb-3 text-2xl font-black tracking-tight">Lanes</h2>
+      <div className="mb-4 flex flex-col items-start justify-between gap-2 xl:flex-row">
+        <div className="flex flex-wrap gap-1.5 max-[420px]:grid max-[420px]:w-full max-[420px]:grid-cols-2">
           <Button 
             variant={filter === "all" ? "default" : "outline"}
             size="sm"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
           >
             All Lanes
@@ -38,32 +40,36 @@ const LanesGrid = () => {
           <Button 
             variant={filter === "available" ? "default" : "outline"}
             size="sm"
+            aria-pressed={filter === "available"}
             onClick={() => setFilter("available")}
-            className={filter === "available" ? "bg-green-600" : ""}
+            className={filter === "available" ? "bg-[#d1ead9] text-[#174b35] hover:bg-[#d1ead9]" : ""}
           >
             Available
           </Button>
           <Button 
             variant={filter === "occupied" ? "default" : "outline"}
             size="sm"
+            aria-pressed={filter === "occupied"}
             onClick={() => setFilter("occupied")}
-            className={filter === "occupied" ? "bg-red-600" : ""}
+            className={filter === "occupied" ? "bg-[#f8d4c1] text-[#7d311d] hover:bg-[#f8d4c1]" : ""}
           >
             In Use
           </Button>
           <Button 
             variant={filter === "ending" ? "default" : "outline"}
             size="sm"
+            aria-pressed={filter === "ending"}
             onClick={() => setFilter("ending")}
-            className={filter === "ending" ? "bg-yellow-600" : ""}
+            className={filter === "ending" ? "bg-[#ffebac] text-[#634409] hover:bg-[#ffebac]" : ""}
           >
-            Ending
+            Ending soon
           </Button>
         </div>
         
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-56">
           <Search size={16} className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search lanes"
             placeholder="Search lanes..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -77,13 +83,13 @@ const LanesGrid = () => {
           No lanes match your criteria
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredLanes.map((lane) => (
             <LaneCard key={lane.id} lane={lane} />
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

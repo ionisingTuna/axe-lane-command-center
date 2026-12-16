@@ -53,9 +53,9 @@ const GroupsPanel = () => {
   const eventTypes = ["Birthday", "Corporate", "Walk-in", "Competition", "Team Building", "Private Event"];
 
   return (
-    <div className="bg-card rounded-lg shadow-md p-4 mb-6">
+    <div className="mb-6 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">Groups</h2>
+        <h2 className="text-2xl font-black tracking-tight">Groups</h2>
         
         <Dialog open={isCreating} onOpenChange={setIsCreating}>
           <DialogTrigger asChild>

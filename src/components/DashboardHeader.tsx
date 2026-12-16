@@ -1,130 +1,58 @@
-
-import { useState, useEffect } from "react";
-import { useLanes } from "@/context/LaneContext";
-import {
-  ArrowDownCircle,
-  Clock,
-  LayoutGrid,
-  AlertCircle,
-} from "lucide-react";
+import { useState, useEffect } from 'react';
+import { useLanes } from '@/context/LaneContext';
+import { AlertCircle, Clock, DoorOpen, LayoutGrid, Target } from 'lucide-react';
+import { version } from '../../package.json';
 
 const DashboardHeader = () => {
-  const { getStatusCounts, lanes } = useLanes();
+  const { getStatusCounts } = useLanes();
   const counts = getStatusCounts();
-  
   const [currentTime, setCurrentTime] = useState(new Date());
-  
-  // Update the clock every second
+
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    
-    return () => {
-      clearInterval(timer);
-    };
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
-  const occupancyRate = counts.total > 0 
-    ? Math.round(((counts.occupied + counts.ending) / counts.total) * 100) 
-    : 0;
+  const inUse = counts.occupied + counts.ending;
+  const occupancyRate = counts.total > 0 ? Math.round((inUse / counts.total) * 100) : 0;
+  const stats = [
+    { title: 'Total lanes', value: counts.total, icon: LayoutGrid, color: 'bg-[#f9e5b4] text-[#51411e]' },
+    { title: 'Available', value: counts.available, icon: DoorOpen, color: 'bg-[#d1ead9] text-[#174b35]' },
+    { title: 'In use', value: counts.occupied, icon: Clock, color: 'bg-[#f8d4c1] text-[#7d311d]' },
+    { title: 'Ending soon', value: counts.ending, icon: AlertCircle, color: 'bg-[#ffebac] text-[#634409]' },
+  ];
 
   return (
-    <header className="mb-6">
-      <div className="p-4 bg-card rounded-lg shadow-md mb-4">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold">Axe Lane Command Center</h1>
-          <div className="text-lg flex items-center">
-            <Clock className="mr-2" size={20} />
-            <span>
-              {currentTime.toLocaleDateString()} -{" "}
-              {currentTime.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit"
-              })}
-            </span>
-          </div>
+    <header className="mb-6 space-y-4">
+      <div className="relative isolate flex flex-wrap items-end justify-between gap-3 overflow-hidden rounded-2xl border-2 border-[#33281d] bg-[#fac95e] p-4 shadow-[3px_3px_0_#33281d] sm:p-6">
+        <Target className="pointer-events-none absolute -right-14 -top-32 -z-10 size-[24rem] text-[#c56a34]/25" strokeWidth={0.65} aria-hidden="true" />
+        <div>
+          <p className="mb-1 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#52301c]">Floor crew <span className="rounded-full border border-[#8c5c26] bg-[#fceab3] px-2 py-0.5 normal-case">v{version}</span></p>
+          <h1 className="text-3xl font-black leading-none tracking-[-.06em] text-[#292219] sm:text-5xl">Axe Lane Command Center</h1>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Total Lanes"
-            value={counts.total}
-            icon={<LayoutGrid size={24} />}
-            color="bg-muted"
-            subtitle={`${lanes.length} lanes configured`}
-          />
-          <StatCard
-            title="Available"
-            value={counts.available}
-            icon={<ArrowDownCircle size={24} />}
-            color="bg-green-900/30"
-            textColor="text-green-500"
-            subtitle="Ready for booking"
-          />
-          <StatCard
-            title="In Use"
-            value={counts.occupied}
-            icon={<Clock size={24} />}
-            color="bg-red-900/30"
-            textColor="text-red-500"
-            subtitle="Active sessions"
-          />
-          <StatCard
-            title="Ending Soon"
-            value={counts.ending}
-            icon={<AlertCircle size={24} />}
-            color="bg-yellow-900/30"
-            textColor="text-yellow-500"
-            subtitle="Less than 5 min left"
-          />
+        <div className="flex items-center gap-1.5 rounded-full border border-[#8c5c26] bg-[#fceab3] px-2.5 py-1 font-mono text-xs font-medium text-[#52301c] tabular-nums">
+          <Clock size={14} aria-hidden="true" />
+          <time dateTime={currentTime.toISOString()}>{currentTime.toLocaleDateString()} · {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time>
         </div>
       </div>
-      
-      {/* Occupancy rate bar */}
-      <div className="p-4 bg-card rounded-lg shadow-md">
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-sm font-medium">Current Occupancy</h2>
-          <span className="text-sm font-bold">{occupancyRate}%</span>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {stats.map(({ title, value, icon: Icon, color }) => (
+          <div key={title} className={`flex items-center gap-2 rounded-xl border border-[#9d8968]/60 px-2.5 py-2 sm:gap-3 sm:px-4 ${color}`}>
+            <Icon size={19} className="shrink-0" aria-hidden="true" />
+            <div><p className="text-xs font-bold sm:text-sm">{title}</p><p className="text-2xl font-black tabular-nums leading-tight">{value}</p></div>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border border-border bg-card p-3 sm:px-4">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
+          <h2 className="text-sm font-bold">Floor occupancy</h2>
+          <span className="text-xs font-medium text-muted-foreground">{inUse} of {counts.total} lanes in use · {occupancyRate}%</span>
         </div>
-        <div className="w-full bg-muted rounded-full h-2.5 mb-1">
-          <div 
-            className={`h-2.5 rounded-full ${
-              occupancyRate > 80 ? 'bg-red-500' : 
-              occupancyRate > 50 ? 'bg-yellow-500' : 
-              'bg-green-500'
-            }`}
-            style={{ width: `${occupancyRate}%` }}
-          ></div>
-        </div>
-        <div className="text-xs text-muted-foreground">
-          {counts.occupied + counts.ending} of {counts.total} lanes in use
+        <div aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-muted">
+          <div className={`h-full rounded-full ${occupancyRate > 80 ? 'bg-red-600' : occupancyRate > 50 ? 'bg-amber-600' : 'bg-green-700'}`} style={{ width: `${occupancyRate}%` }} />
         </div>
       </div>
     </header>
-  );
-};
-
-interface StatCardProps {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  color: string;
-  textColor?: string;
-  subtitle?: string;
-}
-
-const StatCard = ({ title, value, icon, color, textColor, subtitle }: StatCardProps) => {
-  return (
-    <div className={`${color} p-4 rounded-lg flex items-center`}>
-      <div className="mr-4">{icon}</div>
-      <div>
-        <p className="text-sm opacity-80">{title}</p>
-        <p className={`text-3xl font-bold ${textColor || ""}`}>{value}</p>
-        {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
-      </div>
-    </div>
   );
 };
 
