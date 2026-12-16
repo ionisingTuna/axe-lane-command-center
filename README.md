@@ -1,73 +1,37 @@
-# Welcome to your Lovable project
+# Axe Lane Command Center
 
-## Project info
+A staff dashboard for axe-throwing venues: lane status, groups and session timers on one screen, so the floor crew can see what's open, who's up and which sessions are about to wrap.
 
-**URL**: https://lovable.dev/projects/8e228d5c-9933-46e6-bdd2-a99a9835518e
+The landing page at `/` introduces the app with an illustrated example lane board. The staff dashboard itself lives at `/app`.
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **Lane board**: starts with six lanes; add or remove lanes to match the venue.
+- **Groups**: register each group with a name, participant count, event type (birthday, corporate, team building, walk-in...), team lead and notes. The groups panel includes a search filter.
+- **Sessions**: start a timed session that assigns a group to a lane, then extend, pause, resume or end it early. Each session can carry its own notes.
+- **Live countdowns**: every active lane shows its remaining time. A lane switches to "ending" when 5 minutes are left and frees itself automatically when the time runs out, with a toast notification for each.
+- **Status overview**: the header counts available, occupied and ending lanes at a glance.
 
-**Use Lovable**
+## Notes
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/8e228d5c-9933-46e6-bdd2-a99a9835518e) and start prompting.
+- All state is held in the browser in memory (React context). Refreshing the page resets lanes, groups and sessions to the built-in examples; there is no backend, database or sign-in.
+- The lane board on the landing page is an illustration, not live venue data.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+Vite 5, React 18, TypeScript, Tailwind CSS with shadcn/ui (Radix UI), React Router 6, TanStack Query, lucide-react icons and sonner toasts.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Getting started
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The dev server runs on port 8080. Other scripts: `npm run build` (production build), `npm run lint` and `npm run preview`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Editing via Lovable
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/8e228d5c-9933-46e6-bdd2-a99a9835518e) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+This project is linked to Lovable: https://lovable.dev/projects/8e228d5c-9933-46e6-bdd2-a99a9835518e. Changes made in Lovable are committed back to this repo automatically, and pushed changes are reflected in Lovable.
