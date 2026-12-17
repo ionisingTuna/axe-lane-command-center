@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Lane, Group, LaneStatus } from "@/types";
+import { loadBrowserState, saveBrowserState } from "@/utils/persistence";
 import { toast } from "sonner";
 
 interface LaneContextType {
@@ -26,32 +27,31 @@ interface LaneProviderProps {
   children: ReactNode;
 }
 
-export const LaneProvider = ({ children }: LaneProviderProps) => {
-  const [lanes, setLanes] = useState<Lane[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
+const makeDefaultLanes = (): Lane[] =>
+  ["Lane 1", "Lane 2", "Lane 3", "Lane 4", "Lane 5", "Lane 6"].map((name) => ({
+    id: uuidv4(),
+    name,
+    session: null,
+  }));
 
-  // Initialize with some default lanes
+const makeDefaultGroups = (): Group[] => [
+  { id: uuidv4(), name: "Team Alpha", participantCount: 5, eventType: "Birthday", teamLead: "John Smith" },
+  { id: uuidv4(), name: "Axe Masters", participantCount: 3, eventType: "Corporate", teamLead: "Sarah Johnson" },
+  { id: uuidv4(), name: "Quick Throwers", participantCount: 4, eventType: "Casual" },
+  { id: uuidv4(), name: "Timber Titans", participantCount: 6, eventType: "Team Building", teamLead: "Mike Wilson" },
+  { id: uuidv4(), name: "Bull's Eye", participantCount: 2, eventType: "Walk-in" },
+];
+
+export const LaneProvider = ({ children }: LaneProviderProps) => {
+  // Restore the last saved state once, on first render.
+  const [restored] = useState(() => loadBrowserState());
+  const [lanes, setLanes] = useState<Lane[]>(() => restored?.lanes ?? makeDefaultLanes());
+  const [groups, setGroups] = useState<Group[]>(() => restored?.groups ?? makeDefaultGroups());
+
+  // Persist every change so a refresh or closed tab keeps the venue state.
   useEffect(() => {
-    const initialLanes = [
-      { id: uuidv4(), name: "Lane 1", session: null },
-      { id: uuidv4(), name: "Lane 2", session: null },
-      { id: uuidv4(), name: "Lane 3", session: null },
-      { id: uuidv4(), name: "Lane 4", session: null },
-      { id: uuidv4(), name: "Lane 5", session: null },
-      { id: uuidv4(), name: "Lane 6", session: null },
-    ];
-    
-    setLanes(initialLanes);
-    
-    // Add some example groups
-    setGroups([
-      { id: uuidv4(), name: "Team Alpha", participantCount: 5, eventType: "Birthday", teamLead: "John Smith" },
-      { id: uuidv4(), name: "Axe Masters", participantCount: 3, eventType: "Corporate", teamLead: "Sarah Johnson" },
-      { id: uuidv4(), name: "Quick Throwers", participantCount: 4, eventType: "Casual" },
-      { id: uuidv4(), name: "Timber Titans", participantCount: 6, eventType: "Team Building", teamLead: "Mike Wilson" },
-      { id: uuidv4(), name: "Bull's Eye", participantCount: 2, eventType: "Walk-in" },
-    ]);
-  }, []);
+    saveBrowserState(lanes, groups);
+  }, [lanes, groups]);
 
   // Timer effect to update lane statuses
   useEffect(() => {
