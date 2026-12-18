@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc -p tsconfig.server.json",
+    "backend:dev": "node --disable-warning=ExperimentalWarning server/start.ts",
+    "dev:staff": "vite --mode staff"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
