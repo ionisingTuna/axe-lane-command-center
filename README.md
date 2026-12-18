@@ -23,7 +23,7 @@ Vite 5, React 18, TypeScript, Tailwind CSS with shadcn/ui (Radix UI), React Rout
 
 ## Getting started
 
-Requires Node.js and npm.
+Use Node.js 22.18 or newer and npm.
 
 ```sh
 npm install
@@ -34,7 +34,7 @@ The dev server runs on port 8080. Other scripts: `npm run build` (production bui
 
 ## Local backend development
 
-The local development API handles lane setup and session timers. The existing `/app` dashboard is **not connected to it**. The separate `/staff` pilot runs only in local dev mode. It doesn't import browser data, and its API accepts no group details, team leads or notes. Timer status is calculated from server time; a timer can finish while the browser is closed.
+The local development API handles lane setup and session timers. The existing `/app` dashboard is **not connected to it**. The separate `/staff` pilot is enabled by `npm run dev:staff`. It doesn't import browser data, and its API accepts no group details, team leads or notes. Timer status is calculated from server time; a timer can finish while the browser is closed.
 
 With Node 22.18 or later, start it from the project directory after `npm install`:
 
@@ -54,6 +54,27 @@ curl -H "Authorization: Bearer $AXE_BACKEND_TOKEN" http://127.0.0.1:8787/api/boa
 Use the same bearer token for `POST /api/board/commands` with `Content-Type: application/json`. Commands take `action` and the most recent board `revision`. `addLane` takes `name`; `start` takes `laneId` and `minutes`; `removeLane` takes `laneId`; `pause`, `resume`, `end`, and `extend` take `laneId` and `sessionId`, with `minutes` required for `extend`. On `409`, fetch the board again and check what changed before retrying.
 
 The server listens on `127.0.0.1` only. It stores state in `.axe-lane-board.json` in your home directory by default. `AXE_BOARD_FILE` and `AXE_BACKEND_PORT` override the file and port. Use a file outside the repository, with an existing parent directory. Run only one process per file. This adapter is for development, not a production deployment. Do not expose either port or embed the token in frontend code. If you change `AXE_BACKEND_PORT`, use the same port for both processes. A hosted version needs staff authentication, venue-level access control and durable shared storage.
+
+## Hosted staff board (Lovable Cloud)
+
+The hosted `/staff` route is off by default. It keeps one venue board per Cloud project and refreshes every 10 seconds while the board is visible. The `/app` dashboard remains local and is not imported or uploaded. Never put customer details in lane labels. Do not expose the dev servers or carry their shared access key into production.
+
+Owner rollout checklist, after approving hosting and reviewing Lovable's runtime credits:
+
+1. Verify this exact project is using Lovable Cloud with Classic user accounts. Check the usage/billing controls before enabling anything; the board uses database and email auth, with no Edge Function or separate Node host.
+2. Apply [`server/staff-board-v1.sql`](server/staff-board-v1.sql) once from the matching project's SQL Editor. It creates an empty membership list, six default lanes, and two RPC entry points. It does not grant existing accounts staff access. Leave `axe_staff_private` out of exposed Data API schemas.
+3. In the project's user settings enable email sign-in with magic links, disable public sign-ups and anonymous sign-ins, and verify that Auth allows the exact deployed `https://<app-host>/staff` redirect. Configure the email template to include the confirmation link, not a code alone. Verify delivery and link handling before inviting more staff: sign-in links must open in the same browser profile that requested them.
+4. Use the admin user controls to invite or create the approved staff accounts. Once each account exists, grant access by its verified Auth user ID using the SQL Editor (substitute only the confirmed UUID):
+
+   ```sql
+   insert into axe_staff_private.members (user_id) values ('<verified-auth-user-uuid>');
+   -- Remove access when staff leave, even if they still have a valid sign-in session:
+   delete from axe_staff_private.members where user_id = '<verified-auth-user-uuid>';
+   ```
+
+5. In this project’s Lovable `.env` (browser-only config, not the Secrets panel), set `VITE_AXE_CLOUD_BOARD=true`, `VITE_SUPABASE_URL` to the matching HTTPS Cloud API URL, and `VITE_SUPABASE_PUBLISHABLE_KEY` to its browser publishable (or legacy anon) key. **Never use a service-role or secret key in `VITE_*`.** Confirm the host loads the React app at the direct `/staff` URL. Publish only after the migration/auth checks; verify anonymous and non-member access is denied and two enrolled staff browsers can share status. To turn off the route, remove the flag and rebuild/publish; to revoke staff access immediately, remove their membership row. No data migration is required.
+
+`npm test` runs the migration against a disposable PostgreSQL test engine with stand-in Auth roles, not a real Cloud project. Actual account invitations, email delivery, direct route fallback and the project's Cloud settings must be checked for the selected app before rollout.
 
 ## Editing via Lovable
 
