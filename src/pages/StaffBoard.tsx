@@ -3,9 +3,9 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { Command, viewBoard } from '../../server/board';
 
 const labels = { available: 'Available', occupied: 'In use', ending: 'Ending soon', paused: 'Paused' };
-type View = ReturnType<typeof viewBoard>;
+export type View = ReturnType<typeof viewBoard>;
 type Action<T = Command> = T extends Command ? Omit<T, 'revision'> : never;
-class BoardRequestError extends Error {
+export class BoardRequestError extends Error {
   constructor(readonly code: number, message: string) { super(message); }
 }
 
@@ -25,10 +25,14 @@ async function requestBoard(key: string, command?: Command, cancel?: AbortSignal
 }
 
 const button = 'rounded-lg border bg-card px-3 py-2 text-sm font-semibold disabled:opacity-50';
-const primary = `${button} bg-primary text-primary-foreground`;
-const input = 'min-w-0 rounded-lg border bg-background px-3 py-2 text-sm';
+export const primary = `rounded-lg border bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50`;
+export const input = 'min-w-0 rounded-lg border bg-background px-3 py-2 text-sm';
 
-function ConnectedBoard({ accessKey, disconnect }: { accessKey: string; disconnect: () => void }) {
+export type BoardTransport = (command?: Command, signal?: AbortSignal) => Promise<View>;
+
+export function ConnectedBoard({ request, disconnect, pollMs = 3000, disconnectLabel = 'Disconnect' }: {
+  request: BoardTransport; disconnect: () => void; pollMs?: number; disconnectLabel?: string;
+}) {
   const [laneName, setLaneName] = useState('');
   const [duration, setDuration] = useState(60);
   const [busy, setBusy] = useState(false);
@@ -38,16 +42,17 @@ function ConnectedBoard({ accessKey, disconnect }: { accessKey: string; disconne
   const query = useQuery({
     queryKey: ['axe-staff-board', screenId],
     queryFn: async ({ signal }) => {
-      const data = await requestBoard(accessKey, undefined, signal);
+      const data = await request(undefined, signal);
       // Keep the key out of the cache and account for differences in device clocks.
       return { data, received: Date.now() };
     },
     gcTime: 0, retry: false,
-    refetchInterval: query => query.state.error instanceof BoardRequestError && query.state.error.code === 401 ? false : 3000,
+    refetchInterval: query => query.state.error instanceof BoardRequestError && [401, 403].includes(query.state.error.code) ? false : pollMs,
   });
-  const current = query.data;
+  const denied = query.error instanceof BoardRequestError && [401, 403].includes(query.error.code);
+  const current = denied ? undefined : query.data;
   const clock = current ? current.data.serverTime + Math.max(0, time - current.received) : time;
-  const disabled = busy || !current || query.isError || time - current.received >= 7500;
+  const disabled = busy || !current || query.isError || time - current.received >= 2 * pollMs + 1500;
 
   useEffect(() => {
     const id = setInterval(() => setTime(Date.now()), 500);
@@ -59,7 +64,7 @@ function ConnectedBoard({ accessKey, disconnect }: { accessKey: string; disconne
     setBusy(true);
     setNotice('');
     try {
-      await requestBoard(accessKey, { ...action, revision: current.data.revision });
+      await request({ ...action, revision: current.data.revision });
       const refresh = await query.refetch();
       if (refresh.isError) setNotice('Change saved, but the board could not refresh.');
       return true;
@@ -75,9 +80,9 @@ function ConnectedBoard({ accessKey, disconnect }: { accessKey: string; disconne
   return <>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <p role="status" className="text-sm text-muted-foreground">
-        {query.isError ? query.error.message : !current ? 'Connecting…' : disabled && !busy ? 'Reconnecting. Changes are paused.' : 'Connected. Updates every few seconds.'}
+        {query.isError ? query.error.message : !current ? 'Connecting…' : disabled && !busy ? 'Reconnecting. Changes are paused.' : `Connected. Refreshes every ${pollMs / 1000} seconds while open.`}
       </p>
-      <button type="button" className={button} onClick={disconnect}>Disconnect</button>
+      <button type="button" className={button} onClick={disconnect}>{disconnectLabel}</button>
     </div>
     {notice && <p role="alert" className="mb-4 rounded-lg border bg-card p-3 text-sm">{notice}</p>}
     <form className="mb-4 flex flex-wrap items-end gap-2" onSubmit={async (event) => {
@@ -142,7 +147,7 @@ export default function StaffBoard() {
       <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Axe Lane · Local pilot</p>
       <h1 className="text-3xl font-black">Shared staff board</h1>
       <p className="mb-6 mt-2 max-w-2xl text-sm text-muted-foreground">Shares lane labels and timers only. Groups and notes stay in the regular dashboard.</p>
-      {key ? <ConnectedBoard accessKey={key} disconnect={() => setKey('')} /> :
+      {key ? <ConnectedBoard request={(command, signal) => requestBoard(key, command, signal)} disconnect={() => setKey('')} /> :
         <form className="flex max-w-sm flex-col gap-3 rounded-xl border bg-card p-4" onSubmit={connect}>
           <label className="grid gap-2 text-sm font-semibold">Local pilot access key
             <input type="password" autoComplete="off" className={input} value={draft} onChange={e => setDraft(e.target.value)} required />
