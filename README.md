@@ -55,11 +55,11 @@ Use the same bearer token for `POST /api/board/commands` with `Content-Type: app
 
 The server listens on `127.0.0.1` only. It stores state in `.axe-lane-board.json` in your home directory by default. `AXE_BOARD_FILE` and `AXE_BACKEND_PORT` override the file and port. Use a file outside the repository, with an existing parent directory. Run only one process per file. This adapter is for development, not a production deployment. Do not expose either port or embed the token in frontend code. If you change `AXE_BACKEND_PORT`, use the same port for both processes. A hosted version needs staff authentication, venue-level access control and durable shared storage.
 
-## Hosted staff board (Lovable Cloud)
+## Hosted staff board
 
 The hosted `/staff` route is off by default. It keeps one venue board per Cloud project and refreshes every 10 seconds while the board is visible. The `/app` dashboard remains local and is not imported or uploaded. Never put customer details in lane labels. Do not expose the dev servers or carry their shared access key into production.
 
-Owner rollout checklist, after approving hosting and reviewing Lovable's runtime credits:
+Owner rollout checklist, after approving hosting and reviewing runtime credits:
 
 1. Verify this exact project is using Lovable Cloud with Classic user accounts. Check the usage/billing controls before enabling anything; the board uses database and email auth, with no Edge Function or separate Node host.
 2. Apply [`server/staff-board-v1.sql`](server/staff-board-v1.sql) once from the matching project's SQL Editor. It creates an empty membership list, six default lanes, and two RPC entry points. It does not grant existing accounts staff access. Leave `axe_staff_private` out of exposed Data API schemas.
@@ -72,10 +72,6 @@ Owner rollout checklist, after approving hosting and reviewing Lovable's runtime
    delete from axe_staff_private.members where user_id = '<verified-auth-user-uuid>';
    ```
 
-5. In this project’s Lovable `.env` (browser-only config, not the Secrets panel), set `VITE_AXE_CLOUD_BOARD=true`, `VITE_SUPABASE_URL` to the matching HTTPS Cloud API URL, and `VITE_SUPABASE_PUBLISHABLE_KEY` to its browser publishable (or legacy anon) key. **Never use a service-role or secret key in `VITE_*`.** Confirm the host loads the React app at the direct `/staff` URL. Publish only after the migration/auth checks; verify anonymous and non-member access is denied and two enrolled staff browsers can share status. To turn off the route, remove the flag and rebuild/publish; to revoke staff access immediately, remove their membership row. No data migration is required.
+5. In the hosting project’s `.env` (browser-only config, not the Secrets panel), set `VITE_AXE_CLOUD_BOARD=true`, `VITE_SUPABASE_URL` to the matching HTTPS Cloud API URL, and `VITE_SUPABASE_PUBLISHABLE_KEY` to its browser publishable (or legacy anon) key. **Never use a service-role or secret key in `VITE_*`.** Confirm the host loads the React app at the direct `/staff` URL. Publish only after the migration/auth checks; verify anonymous and non-member access is denied and two enrolled staff browsers can share status. To turn off the route, remove the flag and rebuild/publish; to revoke staff access immediately, remove their membership row. No data migration is required.
 
 `npm test` runs the migration against a disposable PostgreSQL test engine with stand-in Auth roles, not a real Cloud project. Actual account invitations, email delivery, direct route fallback and the project's Cloud settings must be checked for the selected app before rollout.
-
-## Editing via Lovable
-
-This project is linked to Lovable: https://lovable.dev/projects/8e228d5c-9933-46e6-bdd2-a99a9835518e. Changes made in Lovable are committed back to this repo automatically, and pushed changes are reflected in Lovable.
