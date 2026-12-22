@@ -2,6 +2,12 @@
 
 A staff dashboard for axe-throwing venues: lane status, groups and session timers on one screen, so the floor crew can see what's open, who's up and which sessions are about to wrap.
 
+## What this proves
+
+![Axe Lane Command Center preview](public/social-preview.png)
+
+Operational dashboard design: live lane state, timers, groups and a staff workflow that stays readable at a glance.
+
 The landing page at `/` introduces the app with an illustrated example lane board. The staff dashboard itself lives at `/app`.
 
 ## Features
