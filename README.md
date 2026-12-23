@@ -85,3 +85,24 @@ Owner rollout checklist, after approving hosting and reviewing runtime credits:
 5. In the hosting project’s `.env` (browser-only config, not the Secrets panel), set `VITE_AXE_CLOUD_BOARD=true`, `VITE_SUPABASE_URL` to the matching HTTPS Cloud API URL, and `VITE_SUPABASE_PUBLISHABLE_KEY` to its browser publishable (or legacy anon) key. **Never use a service-role or secret key in `VITE_*`.** Confirm the host loads the React app at the direct `/staff` URL. Publish only after the migration/auth checks; verify anonymous and non-member access is denied and two enrolled staff browsers can share status. To turn off the route, remove the flag and rebuild/publish; to revoke staff access immediately, remove their membership row. No data migration is required.
 
 `npm test` runs the migration against a disposable PostgreSQL test engine with stand-in Auth roles, not a real Cloud project. Actual account invitations, email delivery, direct route fallback and the project's Cloud settings must be checked for the selected app before rollout.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["React dashboard: /app"] --> B["LaneContext: lane, group and session state"]
+    B <-->|"This browser only"| C["Browser storage"]
+    D["Separate /staff pilot, off by default"] --> E["Local Node API for development"]
+    D --> F["Hosted staff option: authenticated PostgreSQL RPCs"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Node.js 22.18 or newer and npm"] --> B["npm install"]
+    B --> C["npm run dev: normal dashboard"]
+    B --> D["Optional: configure local staff token as documented"]
+    D --> E["npm run backend:dev in one terminal"]
+    D --> F["npm run dev:staff in another, then open /staff"]
+```
