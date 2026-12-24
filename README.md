@@ -2,6 +2,8 @@
 
 A staff dashboard for axe-throwing venues: lane status, groups and session timers on one screen, so the floor crew can see what's open, who's up and which sessions are about to wrap.
 
+https://github.com/user-attachments/assets/ad24016f-d420-4fda-9976-47adfb8043d9
+
 [Watch the 8 second promo](promo/promo.mp4)
 
 ## What this proves
