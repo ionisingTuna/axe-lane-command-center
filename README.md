@@ -75,7 +75,7 @@ The hosted `/staff` route is off by default. It keeps one venue board per Cloud 
 
 Owner rollout checklist, after approving hosting and reviewing runtime credits:
 
-1. Verify this exact project is using Lovable Cloud with Classic user accounts. Check the usage/billing controls before enabling anything; the board uses database and email auth, with no Edge Function or separate Node host.
+1. Verify the backend provides Supabase Postgres and supports email sign-in. Check the usage/billing controls before enabling anything; the board uses database and email auth, with no Edge Function or separate Node host.
 2. Apply [`server/staff-board-v1.sql`](server/staff-board-v1.sql) once from the matching project's SQL Editor. It creates an empty membership list, six default lanes, and two RPC entry points. It does not grant existing accounts staff access. Leave `axe_staff_private` out of exposed Data API schemas.
 3. In the project's user settings enable email sign-in with magic links, disable public sign-ups and anonymous sign-ins, and verify that Auth allows the exact deployed `https://<app-host>/staff` redirect. Configure the email template to include the confirmation link, not a code alone. Verify delivery and link handling before inviting more staff: sign-in links must open in the same browser profile that requested them.
 4. Use the admin user controls to invite or create the approved staff accounts. Once each account exists, grant access by its verified Auth user ID using the SQL Editor (substitute only the confirmed UUID):
