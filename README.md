@@ -48,7 +48,7 @@ The dev server runs on port 8080. Other scripts: `npm run build` (production bui
 
 ## Local backend development
 
-The local development API handles lane setup and session timers. The existing `/app` dashboard is **not connected to it**. The separate `/staff` pilot is enabled by `npm run dev:staff`. It doesn't import browser data, and its API accepts no group details, team leads or notes. Timer status is calculated from server time; a timer can finish while the browser is closed.
+The local development API handles lane setup and session timers. The shared board is enabled by `npm run dev:staff`. Open `/staff` directly or choose **Shared lanes** on `/app` to use the same authenticated board. The **Local dashboard** remains separate; its groups and notes never upload to the board. It doesn't import browser data, and its API accepts no group details, team leads or notes. Timer status is calculated from server time; a timer can finish while the browser is closed.
 
 With Node 22.18 or later, start it from the project directory after `npm install`:
 
