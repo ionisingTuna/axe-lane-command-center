@@ -41,13 +41,12 @@ const LaneCard = ({ lane }: LaneCardProps) => {
   const statusClass = !session ? 'available' : session.status;
   const isPaused = session?.pausedAt !== null && session?.pausedAt !== undefined;
   
+  const sessionId = session?.id;
+  const savedNotes = session?.notes;
   useEffect(() => {
-    if (session?.notes) {
-      setNotes(session.notes);
-    } else {
-      setNotes("");
-    }
-  }, [session]);
+    setNotes(savedNotes ?? "");
+    setShowNotes(false);
+  }, [sessionId, savedNotes]);
   
   const handleStart = () => {
     if (selectedGroup && duration) {
