@@ -57,7 +57,7 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
   useEffect(() => {
     const interval = setInterval(() => {
       setLanes((currentLanes) => {
-        return currentLanes.map((lane) => {
+        const nextLanes = currentLanes.map((lane) => {
           if (!lane.session || lane.session.endTime === null || lane.session.startTime === null) {
             return lane;
           }
@@ -87,6 +87,7 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
           const fiveMinutesInMs = 5 * 60 * 1000;
           const status: LaneStatus = timeLeft <= fiveMinutesInMs ? 'ending' : 'occupied';
           
+          if (status === lane.session.status) return lane;
           if (status === 'ending' && lane.session.status === 'occupied') {
             toast(`Session ending soon for ${lane.name}`, {
               description: "Only 5 minutes left",
@@ -101,6 +102,7 @@ export const LaneProvider = ({ children }: LaneProviderProps) => {
             }
           };
         });
+        return nextLanes.some((lane, index) => lane !== currentLanes[index]) ? nextLanes : currentLanes;
       });
     }, 1000);
     
