@@ -110,3 +110,16 @@ flowchart TD
     D --> E["npm run backend:dev in one terminal"]
     D --> F["npm run dev:staff in another, then open /staff"]
 ```
+
+## Optional hosted staff-board error reporting
+
+This is off by default and does not apply to the local dashboard or loopback
+staff development server. On a separately approved HTTPS production staff
+pilot, set `VITE_AXE_STAFF_SENTRY_ENABLED=true` and `VITE_AXE_STAFF_SENTRY_DSN`
+to the project DSN before building. `VITE_AXE_STAFF_SENTRY_ENVIRONMENT` can
+label the deployment, such as `staging`.
+
+Reporting sends a fixed diagnostic for a 5xx response from the signed-in cloud
+staff board, at most once per page. It does not report sign-in, membership or
+conflict errors. Staff, venue, lane and session data, raw errors and requests,
+logs, tracing and replay are excluded.

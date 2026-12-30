@@ -1,3 +1,4 @@
+import { reportCloudBoardFailure } from './cloud-monitoring.js';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { useEffect, useState, type FormEvent } from 'react';
 import { BoardRequestError, ConnectedBoard, input, primary, type BoardTransport, type View } from './StaffBoard';
@@ -32,6 +33,7 @@ const request: BoardTransport = async (command, cancel) => {
     : cloud!.rpc('axe_staff_read_v1');
   const { data, error, status } = await call.abortSignal(signal);
   if (error) {
+    reportCloudBoardFailure(status);
     if (status === 403) throw new BoardRequestError(403, 'This account does not have staff board access. Ask your venue admin.');
     if (status === 401) throw new BoardRequestError(401, 'This sign-in has expired. Sign out and sign in again.');
     if (status === 409) throw new BoardRequestError(409, 'The board changed or the action is unavailable. Check the latest lane status before retrying.');
